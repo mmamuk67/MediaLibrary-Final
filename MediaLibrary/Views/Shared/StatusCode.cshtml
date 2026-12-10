@@ -1,0 +1,19 @@
+@{
+    int code = ViewBag.StatusCode ?? 404;
+    ViewData["Title"] = $"Error {code}";
+}
+
+<div class="card shadow-sm mx-auto my-5 text-center" style="max-width: 550px;">
+    <div class="card-body p-5">
+        <h1 class="display-3 fw-bold text-danger">@code</h1>
+        <h2 class="h4 fw-bold mb-3">
+            @(code == 404 ? "Page or Media Item Not Found" : code == 403 ? "Access Denied" : "Unexpected Request Error")
+        </h2>
+        <p class="text-muted mb-4">
+            @(code == 404
+                ? "The media item or page you requested does not exist or may have been removed."
+                : "You do not have permission to view this page, or your request could not be completed.")
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Return to Media Catalog</a>
+    </div>
+</div>

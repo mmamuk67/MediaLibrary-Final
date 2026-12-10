@@ -1,9 +1,13 @@
+using MediaLibrary.Filters;
 using MediaLibrary.Models;
 using MediaLibrary.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediaLibrary.Controllers
 {
+    [Authorize(Roles = "Admin")]
+    [ServiceFilter(typeof(AuditLogActionFilter))]
     public class AdminController : Controller
     {
         private readonly MediaService _mediaService;
@@ -31,6 +35,7 @@ namespace MediaLibrary.Controllers
             if (ModelState.IsValid)
             {
                 _mediaService.AddMedia(item);
+                TempData["StatusMessage"] = $"Added \"{item.Title}\" to the catalog.";
                 return RedirectToAction(nameof(Index));
             }
             return View(item);
@@ -50,6 +55,7 @@ namespace MediaLibrary.Controllers
             if (ModelState.IsValid)
             {
                 _mediaService.UpdateMedia(item);
+                TempData["StatusMessage"] = $"Updated \"{item.Title}\".";
                 return RedirectToAction(nameof(Index));
             }
             return View(item);
@@ -60,6 +66,7 @@ namespace MediaLibrary.Controllers
         public IActionResult Delete(int id)
         {
             _mediaService.DeleteMedia(id);
+            TempData["StatusMessage"] = "Media item deleted.";
             return RedirectToAction(nameof(Index));
         }
     }

@@ -1,7 +1,5 @@
-﻿################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
-
-/MediaLibrary/.vs
-/MediaLibrary/MediaLibrary/obj
-/MediaLibrary/MediaLibrary/bin
+bin/
+obj/
+publish/
+*.zip
+.DS_Store
