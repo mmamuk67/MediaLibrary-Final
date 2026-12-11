@@ -67,16 +67,35 @@ namespace MediaLibrary.Tests
         }
 
         [Fact]
-        public void GetAll_SortsByDateDescending()
+        public void GetAll_SortsByAllSupportedModes()
         {
             using var context = CreateInMemoryContext();
             var service = new MediaService(context);
 
-            var sorted = service.GetAll(null, "All", "date_desc");
+            var byDateDesc = service.GetAll(null, "All", "date_desc");
+            Assert.Equal("Elden Ring", byDateDesc[0].Title);
+            Assert.Equal("Inception", byDateDesc[2].Title);
 
-            Assert.Equal(3, sorted.Count);
-            Assert.Equal("Elden Ring", sorted[0].Title);
-            Assert.Equal("Inception", sorted[2].Title);
+            var byDateAsc = service.GetAll(null, null, "date_asc");
+            Assert.Equal("Inception", byDateAsc[0].Title);
+            Assert.Equal("Elden Ring", byDateAsc[2].Title);
+
+            var byRating = service.GetAll(null, null, "rating");
+            Assert.Equal("Inception", byRating[0].Title);
+
+            var byCategory = service.GetAll(null, null, "category");
+            Assert.Equal("Movie", byCategory[0].Category);
+            Assert.Equal("Music", byCategory[1].Category);
+            Assert.Equal("Video Game", byCategory[2].Category);
+        }
+
+        [Fact]
+        public void GetById_ReturnsNullWhenNotFound()
+        {
+            using var context = CreateInMemoryContext();
+            var service = new MediaService(context);
+
+            Assert.Null(service.GetById(999));
         }
 
         [Fact]
@@ -104,7 +123,7 @@ namespace MediaLibrary.Tests
         }
 
         [Fact]
-        public void UpdateMedia_ModifiesExistingRecord()
+        public void UpdateMedia_ModifiesExistingRecordAndHandlesFallbackAndMissingId()
         {
             using var context = CreateInMemoryContext();
             var service = new MediaService(context);
@@ -117,7 +136,7 @@ namespace MediaLibrary.Tests
                 Creator = "Daft Punk",
                 ReleaseDate = new DateTime(2023, 5, 12),
                 Description = "Expanded edition.",
-                ImageUrl = "https://example.com/ram.jpg"
+                ImageUrl = ""
             };
 
             var result = service.UpdateMedia(updated);
@@ -125,22 +144,24 @@ namespace MediaLibrary.Tests
 
             Assert.True(result);
             Assert.Equal("Random Access Memories (10th Anniversary)", fetched!.Title);
+            Assert.Contains("placeholder.com", fetched.ImageUrl);
+
+            Assert.False(service.UpdateMedia(new MediaItem { Id = 999, Title = "Missing" }));
         }
 
         [Fact]
-        public void DeleteMedia_RemovesItemFromDatabase()
+        public void DeleteMedia_RemovesItemOrReturnsFalseWhenMissing()
         {
             using var context = CreateInMemoryContext();
             var service = new MediaService(context);
 
-            var deleted = service.DeleteMedia(3);
-
-            Assert.True(deleted);
+            Assert.True(service.DeleteMedia(3));
             Assert.Null(service.GetById(3));
+            Assert.False(service.DeleteMedia(999));
         }
 
         [Fact]
-        public void AddReview_AddsReviewAndUpdatesAverageRating()
+        public void AddReview_AddsReviewUpdatesRatingAndHandlesMissingItem()
         {
             using var context = CreateInMemoryContext();
             var service = new MediaService(context);
@@ -157,6 +178,14 @@ namespace MediaLibrary.Tests
             Assert.True(added);
             Assert.Equal(3, movie!.Reviews.Count);
             Assert.Equal(4.0, movie.AverageRating);
+
+            Assert.False(service.AddReview(new Review
+            {
+                MediaItemId = 999,
+                ReviewerName = "Ghost",
+                Rating = 5,
+                Comment = "No media"
+            }));
         }
     }
 }

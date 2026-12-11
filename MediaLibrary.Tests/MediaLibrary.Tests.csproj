@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Final\MediaLibrary.csproj" />
+    <ProjectReference Include="..\MediaLibrary\MediaLibrary.csproj" />
   </ItemGroup>
 
 </Project>
